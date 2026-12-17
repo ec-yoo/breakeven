@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부업 강의 손익분기 계산기 · 수강료 회수에 필요한 판매 개수</title>
+<meta name="description" content="부업 강의 수강료를 몇 달 안에 되찾으려면 한 달에 몇 개를 팔아야 하는지 계산합니다. 수강료, 도구·구독비, 광고비, 원가, 플랫폼·결제 수수료를 넣으면 필요한 판매 개수와 월 매출이 나옵니다.">
+<link rel="canonical" href="https://ec-yoo.github.io/breakeven/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://ec-yoo.github.io/breakeven/">
+<meta property="og:title" content="부업 강의 손익분기 계산기">
+<meta property="og:description" content="수강료를 되찾으려면 한 달에 몇 개를 팔아야 하는지 직접 계산해 보세요. 가입·광고 추적 없이 브라우저에서만 계산합니다.">
+<meta name="twitter:card" content="summary">
+<style>
+  :root { --fg:#1d1d1f; --muted:#5a5a60; --line:#dcdce0; --bg:#fff; --soft:#f4f4f6; --accent:#1f4fd1; --warn:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); background:var(--bg); line-height:1.6; font-size:16px; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:1.45rem; line-height:1.35; margin:8px 0 12px; }
+  h2 { font-size:1.15rem; margin:32px 0 10px; }
+  p, li { margin:0 0 8px; }
+  .context { background:var(--soft); border-radius:10px; padding:12px 14px; font-size:.95rem; }
+  .context ul { margin:0; padding-left:18px; }
+  .context .note { color:var(--muted); font-size:.85rem; margin:6px 0 0; }
+  form { display:grid; gap:12px; margin-top:8px; }
+  label { display:block; font-weight:600; font-size:.95rem; }
+  label small { display:block; font-weight:400; color:var(--muted); font-size:.82rem; }
+  .field { display:flex; align-items:center; gap:8px; margin-top:4px; }
+  input { flex:1; min-width:0; font-size:1.05rem; padding:10px 12px; border:1px solid var(--line); border-radius:8px; text-align:right; font-variant-numeric:tabular-nums; }
+  input:focus { outline:2px solid var(--accent); border-color:var(--accent); }
+  .unit { width:2.6em; color:var(--muted); font-size:.95rem; }
+  table { width:100%; border-collapse:collapse; margin-top:8px; font-variant-numeric:tabular-nums; }
+  th, td { padding:10px 4px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  td { text-align:right; font-weight:700; white-space:nowrap; }
+  th small { display:block; font-weight:400; color:var(--muted); font-size:.8rem; }
+  tr.key th, tr.key td { font-size:1.08rem; }
+  .msg { margin-top:10px; padding:10px 12px; border-radius:8px; background:#fdecea; color:var(--warn); display:none; }
+  .msg.show { display:block; }
+  .kit { margin-top:36px; border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .kit h2 { margin-top:0; }
+  .kit ul { padding-left:18px; }
+  .btn { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:14px; border-radius:10px; margin-top:12px; }
+  .btn:focus, .btn:hover { background:#173da6; }
+  .muted { color:var(--muted); font-size:.88rem; }
+  footer { max-width:640px; margin:0 auto; padding:16px; border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>부업 강의 손익분기 계산기</h1>
+  <p>강의 수강료를 정한 기간 안에 되찾으려면 한 달에 몇 개를 팔아야 하는지 계산합니다.</p>
+
+  <section class="context" aria-label="계산기를 만든 배경">
+    <ul>
+      <li>유튜브 ‘AI로 돈 벌기’ 계열 영상 43편(한국어 30편, 영어 13편)의 자동자막을 읽고 유형별로 셌습니다.</li>
+      <li>자기 비용(도구비·광고비·수수료·원가)을 항목과 금액으로 말한 영상은 43편 중 7편이었습니다.</li>
+      <li>성공 사례 인터뷰 9편 중 비용을 항목과 금액으로 말한 영상은 0편이었습니다.</li>
+      <li>매출과 비용을 둘 다 금액으로 말한 직접 실험 3건에서 비용은 매출의 약 37%, 43%, 84%였습니다.</li>
+    </ul>
+    <p class="note">자동자막 기준이며 화면·설명란은 보지 않았습니다. 조회수순 표본이라 시장 전체 통계가 아닙니다.</p>
+  </section>
+
+  <h2>숫자를 넣으세요</h2>
+  <p class="muted">기본값은 예시로 넣은 가정입니다. 넣은 값은 이 브라우저 안에서만 계산하고 어디에도 보내지 않습니다.</p>
+  <form id="calc" autocomplete="off" onsubmit="return false">
+    <div><label for="fee">수강료<small>강의·코칭·자료 결제 금액 합계</small></label>
+      <div class="field"><input id="fee" inputmode="numeric" value="3,000,000"><span class="unit">원</span></div></div>
+    <div><label for="months">회수 목표 기간<small>몇 달 안에 되찾고 싶은지</small></label>
+      <div class="field"><input id="months" inputmode="numeric" value="6"><span class="unit">개월</span></div></div>
+    <div><label for="tools">월 도구·구독비<small>AI 구독, 편집 프로그램 등</small></label>
+      <div class="field"><input id="tools" inputmode="numeric" value="50,000"><span class="unit">원</span></div></div>
+    <div><label for="ads">월 광고비<small>광고 없이 한다면 0</small></label>
+      <div class="field"><input id="ads" inputmode="numeric" value="300,000"><span class="unit">원</span></div></div>
+    <div><label for="price">상품 한 개 판매가</label>
+      <div class="field"><input id="price" inputmode="numeric" value="20,000"><span class="unit">원</span></div></div>
+    <div><label for="cost">상품 한 개 원가·배송비<small>매입가 + 배송비 + 포장비</small></label>
+      <div class="field"><input id="cost" inputmode="numeric" value="8,000"><span class="unit">원</span></div></div>
+    <div><label for="pf">플랫폼 수수료율<small>판매 플랫폼이 떼는 비율</small></label>
+      <div class="field"><input id="pf" inputmode="decimal" value="10.8"><span class="unit">%</span></div></div>
+    <div><label for="pay">결제 수수료율<small>카드·간편결제 수수료</small></label>
+      <div class="field"><input id="pay" inputmode="decimal" value="3.3"><span class="unit">%</span></div></div>
+  </form>
+
+  <h2>계산 결과</h2>
+  <table aria-live="polite">
+    <tr><th>한 개 팔 때 남는 돈<small>판매가 × (1 − 수수료율) − 원가</small></th><td id="o-margin">-</td></tr>
+    <tr><th>기간 동안 고정비<small>(도구비 + 광고비) × 개월</small></th><td id="o-fixed">-</td></tr>
+    <tr><th>되찾아야 할 돈<small>수강료 + 고정비</small></th><td id="o-target">-</td></tr>
+    <tr class="key"><th>필요한 판매 개수<small>되찾을 돈 ÷ 한 개 남는 돈, 올림</small></th><td id="o-units">-</td></tr>
+    <tr class="key"><th>한 달에 팔아야 할 개수<small>필요 개수 ÷ 개월, 올림</small></th><td id="o-monthly">-</td></tr>
+    <tr class="key"><th>한 달에 필요한 매출<small>한 달 개수 × 판매가</small></th><td id="o-revenue">-</td></tr>
+  </table>
+  <p id="msg" class="msg" role="status"></p>
+
+  <h2>결과를 읽는 방법</h2>
+  <p>‘한 달에 필요한 매출’은 남는 돈이 아니라 손님이 결제한 금액입니다. 광고가 말하는 월 매출과 비교할 때 이 숫자를 씁니다. 광고 숫자가 매출인지 순익인지 밝히지 않았다면 그대로 비교할 수 없습니다.</p>
+  <p>한 개 팔 때 남는 돈이 0원 이하이면 팔수록 손해라서 개수를 셀 수 없습니다. 판매가를 올리거나 원가·수수료를 줄여야 회수 계산이 시작됩니다.</p>
+  <p>세금, 반품, 재고가 팔리지 않는 경우, 들인 시간은 빠져 있습니다. 실제로 필요한 개수는 이 결과보다 많다고 보는 편이 안전합니다.</p>
+
+  <section class="kit" aria-labelledby="kit-title">
+    <h2 id="kit-title">엑셀 키트에 더 들어 있는 것</h2>
+    <p>이 페이지는 상품을 파는 경우 하나만 계산합니다. 유료 엑셀 키트(9,900원)에는 아래가 더 들어 있습니다.</p>
+    <ul>
+      <li>광고·조회수 수익 모델 계산: 1,000회 조회당 수익을 넣으면 되찾는 데 필요한 조회수가 나옵니다.</li>
+      <li>‘광고가 말한 월 매출’ 비교: 광고 숫자로 기간 안에 되찾을 수 있는지 바로 보여 줍니다.</li>
+      <li>결제 전 점검표 12문항: 예·아니오를 넣으면 엑셀이 주의 항목 수를 셉니다.</li>
+      <li>영상 43편 자막 유형별 통계 시트</li>
+      <li>PDF 가이드 6쪽</li>
+    </ul>
+    <p class="muted">포스타입에서 판매합니다.</p>
+    <a class="btn" href="https://www.postype.com/@side-breakeven/post/23904418" rel="noopener">엑셀 키트 보기 (9,900원)</a>
+  </section>
+</main>
+<footer>
+  <p>특정 강사·강의·서비스를 평가하지 않습니다. 계산 결과는 넣은 가정에 따라 달라집니다.</p>
+</footer>
+<script>
+(function () {
+  var ids = ['fee', 'months', 'tools', 'ads', 'price', 'cost', 'pf', 'pay'];
+  var el = {};
+  ids.forEach(function (k) { el[k] = document.getElementById(k); });
+  function num(k) {
+    var s = el[k].value.replace(/[,\s원%]/g, '');
+    if (s === '') return NaN;
+    var v = Number(s);
+    return isFinite(v) ? v : NaN;
+  }
+  function won(v) { return Math.round(v).toLocaleString('ko-KR') + '원'; }
+  function count(v) { return v.toLocaleString('ko-KR') + '개'; }
+  function ceil(v) { return Math.ceil(v - 1e-9); }
+  function out(id, text) { document.getElementById(id).textContent = text; }
+  function compute(v) {
+    // kit-calculator.xlsx 손익계산 시트 B14~B19 와 같은 식
+    var margin = Math.round(v.price * (1 - v.pf / 100 - v.pay / 100) * 100) / 100 - v.cost;
+    var fixed = (v.tools + v.ads) * v.months;
+    var target = v.fee + fixed;
+    var r = { margin: margin, fixed: fixed, target: target, loss: margin <= 0 };
+    if (!r.loss) {
+      r.units = ceil(target / margin);
+      r.monthly = ceil(r.units / v.months);
+      r.revenue = r.monthly * v.price;
+    }
+    return r;
+  }
+  function render() {
+    var v = {}, bad = false;
+    ids.forEach(function (k) { v[k] = num(k); if (isNaN(v[k]) || v[k] < 0) bad = true; });
+    var msg = document.getElementById('msg');
+    if (bad || v.months < 1) {
+      ['o-margin', 'o-fixed', 'o-target', 'o-units', 'o-monthly', 'o-revenue'].forEach(function (i) { out(i, '-'); });
+      msg.textContent = '모든 칸에 0 이상의 숫자를 넣으세요. 기간은 1개월 이상이어야 합니다.';
+      msg.className = 'msg show';
+      return;
+    }
+    var r = compute(v);
+    out('o-margin', won(r.margin));
+    out('o-fixed', won(r.fixed));
+    out('o-target', won(r.target));
+    if (r.loss) {
+      out('o-units', '한 개 팔 때 손해');
+      out('o-monthly', '-');
+      out('o-revenue', '-');
+      msg.textContent = '한 개 팔 때 남는 돈이 0원 이하입니다. 많이 팔수록 손해가 커지므로 판매 개수로는 되찾을 수 없습니다.';
+      msg.className = 'msg show';
+    } else {
+      out('o-units', count(r.units));
+      out('o-monthly', count(r.monthly));
+      out('o-revenue', won(r.revenue));
+      msg.className = 'msg';
+    }
+  }
+  ids.forEach(function (k) {
+    el[k].addEventListener('input', render);
+    el[k].addEventListener('blur', function () {
+      if (k === 'pf' || k === 'pay' || k === 'months') return;
+      var n = num(k);
+      if (!isNaN(n)) el[k].value = n.toLocaleString('ko-KR');
+    });
+  });
+  window.breakevenCompute = compute;
+  render();
+})();
+</script>
+</body>
+</html>
